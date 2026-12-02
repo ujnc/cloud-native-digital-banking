@@ -1,0 +1,7 @@
+package com.ujnc.banking.api; import com.ujnc.banking.domain.Account; import com.ujnc.banking.repository.AccountRepository; import org.springframework.web.bind.annotation.*; import java.math.BigDecimal; import java.util.List;
+@RestController @RequestMapping("/api/accounts") public class AccountController { private final AccountRepository repository; public AccountController(AccountRepository repository){this.repository=repository;}
+@PostMapping public Account create(@RequestBody CreateAccount r){return repository.save(new Account(r.customerId(),r.accountType()==null?"CHECKING":r.accountType(),r.currency()==null?"USD":r.currency()));}
+@GetMapping("/{id}") public Account get(@PathVariable String id){return repository.findById(id).orElseThrow(()->new IllegalArgumentException("account not found: "+id));}
+@GetMapping public List<Account> byCustomer(@RequestParam String customerId){return repository.findByCustomerId(customerId);}
+@PostMapping("/{id}/deposit") public Account deposit(@PathVariable String id,@RequestBody Deposit r){Account a=repository.findById(id).orElseThrow(()->new IllegalArgumentException("account not found: "+id));a.deposit(r.amount());return repository.save(a);}
+public record CreateAccount(String customerId,String accountType,String currency){} public record Deposit(BigDecimal amount){} }
